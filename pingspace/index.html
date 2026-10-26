@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PingSpace | Meet Someone New. Start Something Interesting.</title>
+  <meta name="description" content="PingSpace is a modern random chat platform designed for discovering new people and connecting through shared interests in real-time.">
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ======================================================================
+       NAVIGATION BAR
+       ====================================================================== -->
+  <header class="navbar" id="top">
+    <div class="container nav-container">
+      <!-- Brand Logo -->
+      <a href="index.html" class="brand-logo" aria-label="PingSpace Home">
+        <div class="brand-icon">
+          <i data-lucide="message-square"></i>
+        </div>
+        <div class="brand-text">Ping<span>Space</span></div>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <nav class="nav-links" aria-label="Main Navigation">
+        <a href="#features" class="nav-link">Features</a>
+        <a href="#how-it-works" class="nav-link">How It Works</a>
+        <a href="#topics" class="nav-link">Interests</a>
+        <a href="#community" class="nav-link">Community</a>
+      </nav>
+
+      <!-- Nav Action Buttons -->
+      <div class="nav-actions">
+        <a href="auth.html?mode=login" class="btn btn-secondary btn-sm" id="nav-login-btn">Log In</a>
+        <a href="auth.html?mode=register" class="btn btn-primary btn-sm" id="nav-getstarted-btn">
+          <span>Get Started</span>
+          <i data-lucide="arrow-right" style="width: 16px; height: 16px;"></i>
+        </a>
+        <!-- Mobile Menu Toggle Button -->
+        <button class="nav-toggle" id="mobile-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+          <i data-lucide="menu"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer Menu -->
+    <div class="mobile-menu" id="mobile-menu" aria-label="Mobile Navigation">
+      <a href="#features" class="nav-link mobile-nav-link">Features</a>
+      <a href="#how-it-works" class="nav-link mobile-nav-link">How It Works</a>
+      <a href="#topics" class="nav-link mobile-nav-link">Interests</a>
+      <a href="#community" class="nav-link mobile-nav-link">Community</a>
+      <div style="display: flex; gap: 0.75rem; margin-top: 0.5rem;">
+        <a href="auth.html?mode=login" class="btn btn-secondary" style="flex: 1;">Log In</a>
+        <a href="auth.html?mode=register" class="btn btn-primary" style="flex: 1;">Get Started</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       HERO SECTION
+       ====================================================================== -->
+  <main>
+    <section class="hero-section">
+      <div class="container">
+        <div class="hero-grid">
+          
+          <!-- Hero Copy Left Column -->
+          <div class="hero-content">
+            <div class="hero-pill">
+              <span class="badge-dot"></span>
+              <span>Live Random Chat Platform</span>
+              <span class="badge badge-purple">College Project</span>
+            </div>
+
+            <h1 class="hero-headline">
+              Meet Someone New. <br>
+              <span class="gradient-text">Start Something Interesting.</span>
+            </h1>
+
+            <p class="hero-subtext">
+              PingSpace pairs you instantly with friendly people who share your passions.
+              Enjoy distraction-free, private, zero-fuss conversations in real time — completely free and secure.
+            </p>
+
+            <div class="hero-ctas">
+              <a href="auth.html?mode=register" class="btn btn-primary btn-lg" id="hero-start-btn">
+                <i data-lucide="sparkles" style="width: 20px; height: 20px;"></i>
+                <span>Start Chatting</span>
+              </a>
+              <a href="#how-it-works" class="btn btn-secondary btn-lg" id="hero-how-btn">
+                <i data-lucide="compass" style="width: 20px; height: 20px;"></i>
+                <span>Discover How It Works</span>
+              </a>
+            </div>
+
+            <!-- Hero Stats Ticker -->
+            <div class="hero-stats">
+              <div class="stat-item">
+                <span class="stat-value" id="stat-active-users">1,480+</span>
+                <span class="stat-label">Online Right Now</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-value">&lt; 3s</span>
+                <span class="stat-label">Average Match Speed</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-value">100%</span>
+                <span class="stat-label">Anonymous &amp; Client-Side</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hero Interactive Chat Preview Right Column -->
+          <div class="hero-preview">
+            <div class="chat-mockup-wrapper">
+              <div class="chat-mockup" id="landing-mockup">
+                <!-- Mockup Window Header -->
+                <div class="mockup-header">
+                  <div class="mockup-window-controls">
+                    <span class="window-dot red"></span>
+                    <span class="window-dot yellow"></span>
+                    <span class="window-dot green"></span>
+                  </div>
+                  <div class="mockup-user-info">
+                    <div class="mockup-avatar">
+                      <span>SM</span>
+                      <span class="status-indicator"></span>
+                    </div>
+                    <div class="mockup-name-wrap">
+                      <div class="mockup-name">Sarah Miller</div>
+                      <div class="mockup-status">Shared: 🎮 Gaming, 🎵 Music</div>
+                    </div>
+                  </div>
+                  <div class="mockup-badge">Connected</div>
+                </div>
+
+                <!-- Mockup Messages Body -->
+                <div class="mockup-messages" id="mockup-messages-list">
+                  <div class="mockup-system-notice">
+                    🎉 You've been randomly paired with Sarah!
+                  </div>
+
+                  <!-- Incoming Message 1 -->
+                  <div class="mockup-msg incoming">
+                    <div class="mockup-bubble">
+                      Hey there! Saw we both have Gaming and Music checked off. What are you playing lately? 🎧
+                    </div>
+                    <span class="mockup-time">10:41 AM</span>
+                  </div>
+
+                  <!-- Outgoing Message 1 -->
+                  <div class="mockup-msg outgoing">
+                    <div class="mockup-bubble">
+                      Hey Sarah! Mostly RPGs and indie soundtracks. What kind of music do you listen to while gaming?
+                    </div>
+                    <span class="mockup-time">10:42 AM</span>
+                  </div>
+
+                  <!-- Incoming Message 2 -->
+                  <div class="mockup-msg incoming">
+                    <div class="mockup-bubble">
+                      Synthwave and lofi beats! It keeps the focus high during boss fights haha 👾
+                    </div>
+                    <span class="mockup-time">10:42 AM</span>
+                  </div>
+
+                  <!-- Typing Indicator State -->
+                  <div class="mockup-typing" id="mockup-typing-indicator" style="display: none;">
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                  </div>
+                </div>
+
+                <!-- Mockup Interactive Prompt Chips -->
+                <div class="mockup-interactive-bar" id="mockup-quick-chips">
+                  <span style="font-size: 0.7rem; color: #94A3B8; margin-right: 2px;">Try:</span>
+                  <button class="mockup-prompt-chip" data-prompt="Any movie recommendations? 🍿">Any movie recommendations? 🍿</button>
+                  <button class="mockup-prompt-chip" data-prompt="Are you studying Computer Science too? 💻">CS student? 💻</button>
+                  <button class="mockup-prompt-chip" data-prompt="Nice to meet you! 😄">Nice to meet you! 😄</button>
+                </div>
+
+                <!-- Mockup Input Footer -->
+                <form class="mockup-footer" id="mockup-chat-form">
+                  <input type="text" class="mockup-input" id="mockup-input-field" placeholder="Click a chip above or type..." autocomplete="off">
+                  <button type="submit" class="mockup-send-btn" aria-label="Send preview message">
+                    <i data-lucide="send" style="width: 16px; height: 16px;"></i>
+                  </button>
+                </form>
+              </div>
+            </div>
+
+            <!-- Floating Trust Badge -->
+            <div class="preview-floating-card">
+              <div class="floating-icon">
+                <i data-lucide="shield-check" style="width: 22px; height: 22px;"></i>
+              </div>
+              <div>
+                <div class="floating-text-main">Instant Safe Match</div>
+                <div class="floating-text-sub">Filtered by common topics</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         FEATURES SECTION
+         ====================================================================== -->
+    <section class="section features-section" id="features">
+      <div class="container">
+        <div class="section-title-wrap">
+          <div class="section-badge">
+            <i data-lucide="zap" style="width: 14px; height: 14px;"></i>
+            <span>Core Capabilities</span>
+          </div>
+          <h2 class="section-title">Built for Delightful Conversations</h2>
+          <p class="section-desc">
+            Discover four pillars that make PingSpace smooth, respectful, and genuinely fun for everyone on campus.
+          </p>
+        </div>
+
+        <div class="features-grid">
+          <!-- Feature 1: Instant Connections -->
+          <article class="feature-card">
+            <div class="feature-icon-box">
+              <i data-lucide="zap" style="width: 26px; height: 26px;"></i>
+            </div>
+            <h3 class="feature-title">Instant Connections</h3>
+            <p class="feature-desc">
+              Zero waiting rooms and no tedious questionnaires. Jump directly into a room and connect with an active person in under three seconds.
+            </p>
+          </article>
+
+          <!-- Feature 2: Interest-Based Matching -->
+          <article class="feature-card">
+            <div class="feature-icon-box">
+              <i data-lucide="sliders" style="width: 26px; height: 26px;"></i>
+            </div>
+            <h3 class="feature-title">Interest-Based Matching</h3>
+            <p class="feature-desc">
+              Select what excites you — Gaming, Coding, Music, Anime, Movies, or Books. Our matching logic prioritizes folks who share your passions.
+            </p>
+          </article>
+
+          <!-- Feature 3: Simple Messaging -->
+          <article class="feature-card">
+            <div class="feature-icon-box">
+              <i data-lucide="message-circle" style="width: 26px; height: 26px;"></i>
+            </div>
+            <h3 class="feature-title">Simple Messaging</h3>
+            <p class="feature-desc">
+              A distraction-free dark navy workspace featuring real-time typing feedback, clean message bubbles, timestamps, and fluid keyboard shortcuts.
+            </p>
+          </article>
+
+          <!-- Feature 4: Privacy-Focused Experience -->
+          <article class="feature-card">
+            <div class="feature-icon-box">
+              <i data-lucide="lock" style="width: 26px; height: 26px;"></i>
+            </div>
+            <h3 class="feature-title">Privacy-Focused Experience</h3>
+            <p class="feature-desc">
+              Your real personal info is never broadcasted. Enjoy guest access or lightweight demo profiles with full client-side control and instant disconnect.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         HOW IT WORKS SECTION
+         ====================================================================== -->
+    <section class="section how-section" id="how-it-works">
+      <div class="container">
+        <div class="section-title-wrap">
+          <div class="section-badge">
+            <i data-lucide="help-circle" style="width: 14px; height: 14px;"></i>
+            <span>Three Simple Steps</span>
+          </div>
+          <h2 class="section-title">How PingSpace Works</h2>
+          <p class="section-desc">
+            No friction, no paywalls. Just three straightforward steps to spark a great chat.
+          </p>
+        </div>
+
+        <div class="how-steps-grid">
+          <!-- Step 1 -->
+          <div class="how-step-card">
+            <div class="step-number-badge">1</div>
+            <h3 class="step-title">Choose Your Passions</h3>
+            <p class="step-desc">
+              Pick one or multiple interest tags such as Technology, Music, Gaming, or Anime. You can customize them anytime in your sidebar.
+            </p>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="how-step-card">
+            <div class="step-number-badge">2</div>
+            <h3 class="step-title">One-Click Smart Match</h3>
+            <p class="step-desc">
+              Hit "Find Someone". PingSpace scans available rooms and matches you with a partner with complementary topics.
+            </p>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="how-step-card">
+            <div class="step-number-badge">3</div>
+            <h3 class="step-title">Chat &amp; Connect Freely</h3>
+            <p class="step-desc">
+              Exchange thoughts, share favorite tracks, or discover new perspectives. Move to the next person whenever you want with "Next Match".
+            </p>
+          </div>
+        </div>
+
+        <!-- Central Action Link -->
+        <div style="text-align: center; margin-top: 3.5rem;">
+          <a href="auth.html?mode=guest" class="btn btn-navy btn-lg" id="how-try-guest-btn">
+            <i data-lucide="user-check" style="width: 20px; height: 20px;"></i>
+            <span>Try Instantly as Guest</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         INTERACTIVE INTERESTS PLAYGROUND SECTION
+         ====================================================================== -->
+    <section class="section topics-section" id="topics">
+      <div class="container">
+        <div class="topics-interactive-box">
+          <div class="section-badge">
+            <i data-lucide="sparkles" style="width: 14px; height: 14px;"></i>
+            <span>Interactive Topic Cloud</span>
+          </div>
+          <h2 class="section-title" style="margin-bottom: 0.75rem;">Pick Topics You Want to Chat About</h2>
+          <p class="section-desc" style="max-width: 600px; margin: 0 auto;">
+            Select some topics below right now. We will carry them directly into your chat session!
+          </p>
+
+          <!-- Interactive Chips Container -->
+          <div class="topics-chips-cloud" id="landing-topic-chips">
+            <button type="button" class="chip active" data-topic="Gaming">🎮 Gaming</button>
+            <button type="button" class="chip active" data-topic="Technology">💻 Technology</button>
+            <button type="button" class="chip active" data-topic="Music">🎵 Music</button>
+            <button type="button" class="chip" data-topic="Anime">✨ Anime</button>
+            <button type="button" class="chip" data-topic="Movies">🎬 Movies</button>
+            <button type="button" class="chip" data-topic="Sports">⚽ Sports</button>
+            <button type="button" class="chip" data-topic="Books">📚 Books</button>
+            <button type="button" class="chip" data-topic="Coding">⚡ Coding</button>
+            <button type="button" class="chip" data-topic="Travel">✈️ Travel</button>
+            <button type="button" class="chip" data-topic="Art">🎨 Art</button>
+            <button type="button" class="chip" data-topic="Fitness">💪 Fitness</button>
+            <button type="button" class="chip" data-topic="Photography">📷 Photography</button>
+          </div>
+
+          <div class="topic-selection-cta">
+            <div class="selection-counter-text" id="landing-topic-count">
+              3 topics selected
+            </div>
+            <button type="button" class="btn btn-primary btn-lg" id="start-with-topics-btn">
+              <span>Start Chatting with Selected Topics</span>
+              <i data-lucide="arrow-right" style="width: 18px; height: 18px;"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         COMMUNITY & STUDENT FEEDBACK SECTION
+         ====================================================================== -->
+    <section class="section testimonials-section" id="community">
+      <div class="container">
+        <div class="section-title-wrap">
+          <div class="section-badge">
+            <i data-lucide="heart" style="width: 14px; height: 14px;"></i>
+            <span>Student Stories</span>
+          </div>
+          <h2 class="section-title">Loved Across Campus</h2>
+          <p class="section-desc">
+            See what students and peer reviewers have said during early demonstration runs.
+          </p>
+        </div>
+
+        <div class="testimonials-grid">
+          <!-- Testimonial 1 -->
+          <div class="testimonial-card">
+            <div class="testimonial-stars">
+              <i data-lucide="star" style="width: 16px; height: 16px; fill: currentColor;"></i>
+              <i data-lucide="star" style="width: 16px; height: 16px; fill: currentColor;"></i>
+              <i data-lucide="star" style="width: 16px; height: 16px; fill: currentColor;"></i>
+              <i data-lucide="star" style="width: 16px; height: 16px; fill: currentColor;"></i>
+              <i data-lucide="star" style="width: 16px; height: 16px; fill: currentColor;"></i>
+            </div>
+            <p class="testimonial-quote">
+              "The dark navy chat interface with the purple accents looks super sleek. Selecting tags like Anime and Coding matched me with awesome people in seconds!"
+            </p>
+            <div class="testimonial-author">
+              <div class="author-avatar">RD</div>
+              <div>
+                <div class="author-name">Rohan Das</div>
+                <div class="author-role">5th Sem CSE Student</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Testimonial 2 -->
+          <div class="testimonial-card">
+            <div class="testimonial-stars">
+              <i data-lucide="star" style="width: 16px; height: 16px; fill: currentColor;"></i>
+              <i data-lucide="star" style="width: 16px; height: 16px; fill: currentColor;"></i>
+              <i data-lucide="star" style="width: 16px; height: 16px; fill: currentColor;"></i>
+              <i data-lucide="star" style="width: 16px; height: 16px; fill: currentColor;"></i>
+              <i data-lucide="star" style="width: 16px; height: 16px; fill: currentColor;"></i>
+            </div>
+            <p class="testimonial-quote">
+              "I love that there are zero awkward sign-ups required if you just want to test it. The guest mode and instant replies make it such a fun demo."
+            </p>
+            <div class="testimonial-author">
+              <div class="author-avatar" style="background-color: #DCFCE7; color: #166534;">PK</div>
+              <div>
+                <div class="author-name">Priya Kulkarni</div>
+                <div class="author-role">UI/UX Design Enthusiast</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Testimonial 3 -->
+          <div class="testimonial-card">
+            <div class="testimonial-stars">
+              <i data-lucide="star" style="width: 16px; height: 16px; fill: currentColor;"></i>
+              <i data-lucide="star" style="width: 16px; height: 16px; fill: currentColor;"></i>
+              <i data-lucide="star" style="width: 16px; height: 16px; fill: currentColor;"></i>
+              <i data-lucide="star" style="width: 16px; height: 16px; fill: currentColor;"></i>
+              <i data-lucide="star" style="width: 16px; height: 16px; fill: currentColor;"></i>
+            </div>
+            <p class="testimonial-quote">
+              "Clean vanilla JavaScript, modular files, and no heavy npm libraries. This is how web development projects should be built and showcased."
+            </p>
+            <div class="testimonial-author">
+              <div class="author-avatar" style="background-color: #FEF3C7; color: #92400E;">AM</div>
+              <div>
+                <div class="author-name">Ananya Mehta</div>
+                <div class="author-role">Full-Stack Peer Reviewer</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================================
+       FOOTER
+       ====================================================================== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <!-- Brand Column -->
+        <div class="footer-brand">
+          <div class="brand-logo">
+            <div class="brand-icon">
+              <i data-lucide="message-square"></i>
+            </div>
+            <div class="brand-text">Ping<span>Space</span></div>
+          </div>
+          <p>
+            A modern, privacy-focused random chat web application demonstrating pure HTML5, CSS3, and Vanilla JavaScript.
+          </p>
+          <div class="academic-badge">
+            <i data-lucide="graduation-cap" style="width: 14px; height: 14px;"></i>
+            <span>5th Semester Academic Project</span>
+          </div>
+        </div>
+
+        <!-- Navigation Links Column -->
+        <div>
+          <h4 class="footer-heading">Navigation</h4>
+          <div class="footer-links">
+            <a href="index.html" class="footer-link">Home</a>
+            <a href="#features" class="footer-link">Features</a>
+            <a href="#how-it-works" class="footer-link">How It Works</a>
+            <a href="#topics" class="footer-link">Topic Cloud</a>
+            <a href="#community" class="footer-link">Community</a>
+          </div>
+        </div>
+
+        <!-- App Pages Column -->
+        <div>
+          <h4 class="footer-heading">Application</h4>
+          <div class="footer-links">
+            <a href="chat.html" class="footer-link">Chat Room</a>
+            <a href="auth.html?mode=login" class="footer-link">Log In</a>
+            <a href="auth.html?mode=register" class="footer-link">Create Account</a>
+            <a href="auth.html?mode=guest" class="footer-link">Guest Session</a>
+          </div>
+        </div>
+
+        <!-- Project Info Column -->
+        <div>
+          <h4 class="footer-heading">Technologies</h4>
+          <div class="footer-links">
+            <span class="footer-link">HTML5 Semantic Structure</span>
+            <span class="footer-link">CSS3 Variables &amp; Flex/Grid</span>
+            <span class="footer-link">Vanilla JS &amp; DOM Manipulation</span>
+            <span class="footer-link">Browser LocalStorage API</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Bottom Bar -->
+      <div class="footer-bottom">
+        <div>
+          &copy; 2026 PingSpace Project. Built with HTML, CSS &amp; Vanilla JavaScript.
+        </div>
+        <div>
+          <a href="#top" class="btn btn-ghost btn-sm" style="color: #94A3B8;">
+            <span>Back to top</span>
+            <i data-lucide="arrow-up" style="width: 14px; height: 14px;"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script src="js/storage.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    // Initialize Lucide Icons
+    if (window.lucide) {
+      window.lucide.createIcons();
+    }
+  </script>
+</body>
+</html>

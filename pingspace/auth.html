@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PingSpace | Authentication &amp; Access</title>
+  <meta name="description" content="Sign in, register, or join as a guest to start meeting new people on PingSpace.">
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+<body class="auth-page">
+
+  <!-- Top Simple Brand Header -->
+  <header class="auth-header">
+    <div class="container" style="display: flex; justify-content: space-between; align-items: center;">
+      <a href="index.html" class="brand-logo" aria-label="PingSpace Home">
+        <div class="brand-icon">
+          <i data-lucide="message-square"></i>
+        </div>
+        <div class="brand-text">Ping<span>Space</span></div>
+      </a>
+      <a href="index.html" class="btn btn-ghost btn-sm" id="auth-back-home-btn">
+        <i data-lucide="arrow-left" style="width: 16px; height: 16px;"></i>
+        <span>Back to Home</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Auth Container -->
+  <main class="auth-main">
+    <div class="auth-card-container">
+      <div class="auth-card">
+        
+        <!-- Tab Navigation: Sign In vs Create Account -->
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab-btn active" id="tab-login" role="tab" aria-selected="true" aria-controls="login-form-panel">
+            Sign In
+          </button>
+          <button type="button" class="auth-tab-btn" id="tab-register" role="tab" aria-selected="false" aria-controls="register-form-panel">
+            Create Account
+          </button>
+        </div>
+
+        <!-- Global Inline Feedback Alert -->
+        <div class="auth-alert-banner" id="auth-alert" role="alert" aria-live="polite">
+          <i data-lucide="alert-circle" id="auth-alert-icon" style="width: 18px; height: 18px; flex-shrink: 0;"></i>
+          <span id="auth-alert-text">Alert message goes here</span>
+        </div>
+
+        <!-- ================================================================
+             LOGIN FORM PANEL
+             ================================================================ -->
+        <div id="login-form-panel" role="tabpanel" aria-labelledby="tab-login">
+          <h1 class="auth-title">Welcome back</h1>
+          <p class="auth-subtitle">Sign in to your demo account or jump in as a guest.</p>
+
+          <form id="login-form" novalidate>
+            <!-- Email Field -->
+            <div class="form-group">
+              <label for="login-email" class="form-label">Email Address</label>
+              <div class="input-wrapper">
+                <span class="input-icon-prefix">
+                  <i data-lucide="mail" style="width: 16px; height: 16px;"></i>
+                </span>
+                <input 
+                  type="email" 
+                  id="login-email" 
+                  class="form-input" 
+                  placeholder="e.g. alex@example.com" 
+                  autocomplete="email" 
+                  required
+                >
+              </div>
+              <span class="field-error-msg" id="login-email-error"></span>
+            </div>
+
+            <!-- Password Field with Show/Hide Toggle -->
+            <div class="form-group">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <label for="login-password" class="form-label">Password</label>
+              </div>
+              <div class="input-wrapper">
+                <span class="input-icon-prefix">
+                  <i data-lucide="lock" style="width: 16px; height: 16px;"></i>
+                </span>
+                <input 
+                  type="password" 
+                  id="login-password" 
+                  class="form-input" 
+                  placeholder="Enter your password" 
+                  autocomplete="current-password" 
+                  required
+                >
+                <button type="button" class="password-toggle-btn" data-target="login-password" aria-label="Toggle password visibility">
+                  <i data-lucide="eye" style="width: 18px; height: 18px;"></i>
+                </button>
+              </div>
+              <span class="field-error-msg" id="login-password-error"></span>
+            </div>
+
+            <!-- Remember me checkbox -->
+            <label class="checkbox-group">
+              <input type="checkbox" id="login-remember" checked>
+              <span>Remember me on this browser</span>
+            </label>
+
+            <!-- Submit Button -->
+            <button type="submit" class="btn btn-primary auth-submit-btn" id="login-submit-btn">
+              <span>Sign In to PingSpace</span>
+              <i data-lucide="log-in" style="width: 18px; height: 18px;"></i>
+            </button>
+          </form>
+
+          <!-- Divider -->
+          <div class="auth-divider">Or continue with</div>
+
+          <!-- Continue as Guest Button -->
+          <button type="button" class="guest-access-btn" id="guest-access-btn">
+            <i data-lucide="user" style="width: 18px; height: 18px; color: var(--primary);"></i>
+            <span>Continue as Guest (No Sign Up Needed)</span>
+          </button>
+
+          <!-- Pre-filled Demo Accounts for viva evaluation -->
+          <div class="demo-accounts-helper">
+            <div class="demo-helper-title">
+              <i data-lucide="key" style="width: 14px; height: 14px;"></i>
+              <span>One-Click Test Accounts</span>
+            </div>
+            <div class="demo-chips-row">
+              <button type="button" class="demo-chip" data-fill-email="alex@example.com" data-fill-pass="password123">
+                <span>👤 Alex (Gaming/Tech)</span>
+              </button>
+              <button type="button" class="demo-chip" data-fill-email="sarah@example.com" data-fill-pass="pingspace2026">
+                <span>👤 Sarah (Movies/Books)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================================================================
+             REGISTRATION FORM PANEL
+             ================================================================ -->
+        <div id="register-form-panel" role="tabpanel" aria-labelledby="tab-register" style="display: none;">
+          <h1 class="auth-title">Create your account</h1>
+          <p class="auth-subtitle">Join PingSpace to save your tags and chat preferences.</p>
+
+          <form id="register-form" novalidate>
+            <!-- Display Name -->
+            <div class="form-group">
+              <label for="reg-displayname" class="form-label">Display Name</label>
+              <div class="input-wrapper">
+                <span class="input-icon-prefix">
+                  <i data-lucide="user" style="width: 16px; height: 16px;"></i>
+                </span>
+                <input 
+                  type="text" 
+                  id="reg-displayname" 
+                  class="form-input" 
+                  placeholder="e.g. Jordan Blake" 
+                  autocomplete="name" 
+                  required
+                >
+              </div>
+              <span class="field-error-msg" id="reg-displayname-error"></span>
+            </div>
+
+            <!-- Username -->
+            <div class="form-group">
+              <label for="reg-username" class="form-label">Username</label>
+              <div class="input-wrapper">
+                <span class="input-icon-prefix">
+                  <i data-lucide="at-sign" style="width: 16px; height: 16px;"></i>
+                </span>
+                <input 
+                  type="text" 
+                  id="reg-username" 
+                  class="form-input" 
+                  placeholder="e.g. jordan_b (letters, numbers, _)" 
+                  autocomplete="username" 
+                  required
+                >
+              </div>
+              <span class="field-error-msg" id="reg-username-error"></span>
+            </div>
+
+            <!-- Email -->
+            <div class="form-group">
+              <label for="reg-email" class="form-label">Email Address</label>
+              <div class="input-wrapper">
+                <span class="input-icon-prefix">
+                  <i data-lucide="mail" style="width: 16px; height: 16px;"></i>
+                </span>
+                <input 
+                  type="email" 
+                  id="reg-email" 
+                  class="form-input" 
+                  placeholder="e.g. jordan@example.com" 
+                  autocomplete="email" 
+                  required
+                >
+              </div>
+              <span class="field-error-msg" id="reg-email-error"></span>
+            </div>
+
+            <!-- Password -->
+            <div class="form-group">
+              <label for="reg-password" class="form-label">Password</label>
+              <div class="input-wrapper">
+                <span class="input-icon-prefix">
+                  <i data-lucide="lock" style="width: 16px; height: 16px;"></i>
+                </span>
+                <input 
+                  type="password" 
+                  id="reg-password" 
+                  class="form-input" 
+                  placeholder="At least 6 characters" 
+                  autocomplete="new-password" 
+                  required
+                >
+                <button type="button" class="password-toggle-btn" data-target="reg-password" aria-label="Toggle password visibility">
+                  <i data-lucide="eye" style="width: 18px; height: 18px;"></i>
+                </button>
+              </div>
+              <!-- Strength meter bar -->
+              <div class="password-strength-container">
+                <div class="password-strength-bar">
+                  <div class="password-strength-fill" id="pass-strength-fill"></div>
+                </div>
+                <span class="password-strength-text" id="pass-strength-text">Password strength</span>
+              </div>
+              <span class="field-error-msg" id="reg-password-error"></span>
+            </div>
+
+            <!-- Confirm Password -->
+            <div class="form-group">
+              <label for="reg-confirm-password" class="form-label">Confirm Password</label>
+              <div class="input-wrapper">
+                <span class="input-icon-prefix">
+                  <i data-lucide="check-check" style="width: 16px; height: 16px;"></i>
+                </span>
+                <input 
+                  type="password" 
+                  id="reg-confirm-password" 
+                  class="form-input" 
+                  placeholder="Re-type your password" 
+                  autocomplete="new-password" 
+                  required
+                >
+                <button type="button" class="password-toggle-btn" data-target="reg-confirm-password" aria-label="Toggle confirm password visibility">
+                  <i data-lucide="eye" style="width: 18px; height: 18px;"></i>
+                </button>
+              </div>
+              <span class="field-error-msg" id="reg-confirm-password-error"></span>
+            </div>
+
+            <!-- Terms acceptance checkbox -->
+            <label class="checkbox-group">
+              <input type="checkbox" id="reg-terms" required>
+              <span>I agree to the Community Guidelines and Terms of Friendly Use.</span>
+            </label>
+            <span class="field-error-msg" id="reg-terms-error" style="margin-top: -1rem; margin-bottom: 0.8rem;"></span>
+
+            <!-- Submit Button -->
+            <button type="submit" class="btn btn-primary auth-submit-btn" id="reg-submit-btn">
+              <span>Create Account</span>
+              <i data-lucide="user-plus" style="width: 18px; height: 18px;"></i>
+            </button>
+          </form>
+
+          <p style="text-align: center; font-size: 0.875rem; color: var(--navy-700);">
+            Already have an account? 
+            <button type="button" class="btn-ghost" id="switch-to-login-link" style="color: var(--primary); font-weight: 600; padding: 0 4px;">
+              Sign In
+            </button>
+          </p>
+        </div>
+
+        <!-- Academic Viva Notice -->
+        <p class="edu-notice">
+          <strong>Demo Notice:</strong> Accounts and sessions are managed client-side using browser <code>localStorage</code> for 5th semester project demonstration.
+        </p>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Scripts -->
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    if (window.lucide) {
+      window.lucide.createIcons();
+    }
+  </script>
+</body>
+</html>
