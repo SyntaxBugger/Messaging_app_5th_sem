@@ -1,198 +1,182 @@
-# PingSpace | Random Chat Web Application
+  # PingSpace | Full-Stack Random Chat Web Application
 
-**A 5th Semester Web Technology Academic Project**  
-*Built exclusively with HTML5, CSS3, and Vanilla JavaScript.*
-
----
-
-## 1. Project Overview
-
-**PingSpace** is a modern, responsive, and privacy-conscious random chat web application. It connects people based on shared interests (such as Gaming, Technology, Music, Anime, Movies, and Books) through an intuitive, distraction-free messaging interface.
-
-This project was built to demonstrate core frontend development fundamentals:
-- Semantic **HTML5** structure and accessible markup
-- Modern **CSS3** design system with CSS Variables, Flexbox, CSS Grid, and responsive queries
-- Pure **Vanilla JavaScript** without external frameworks, bundlers, or libraries
-- Safe **DOM manipulation** and event-driven architecture
-- Client-side persistence using the browser's **LocalStorage API**
-- State management and simulated asynchronous workflows using `setTimeout` and `clearTimeout`
+**PingSpace** is a modern, responsive, and privacy-conscious random chat web application featuring a **React (Vite)** frontend, a **Node.js + Express + Socket.IO + MongoDB** backend with **real-time live user matchmaking**, and isolated **localStorage** client-side chat persistence.
 
 ---
 
-## 2. Design System & Palette
-
-PingSpace follows a consistent, modern visual language adhering to the following color palette:
-
-| Element | Hex Code | Visual Preview / Purpose |
-|---|---|---|
-| **Primary Purple** | `#7566F5` | Brand identity, primary CTAs, outgoing chat bubbles, highlights |
-| **Dark Navy** | `#111827` | Chat dashboard background, terminal headers, high-contrast surfaces |
-| **Light Background** | `#F8FAFC` | Landing and authentication page canvas |
-| **Pure White** | `#FFFFFF` | Cards, input surfaces, high-contrast text |
-| **Muted Text** | `#64748B` | Secondary descriptions, timestamps, help labels |
-| **Border Light** | `#E2E8F0` | Dividers, card boundaries, input outlines |
-| **Success Green** | `#DCFCE7` | Online status indicators, successful actions |
-
-- **Typography**: Clean sans-serif typography via Google Fonts **Inter** with monospace accents via **JetBrains Mono**.
-- **Iconography**: Clean Lucide icons with embedded SVG fallbacks.
-- **Micro-Animations**: Pulsing radar sonar waves during matching, bouncing 3-dot typing indicators, and smooth chat bubble entrances.
-
----
-
-## 3. Project Structure
+## 1. Architecture Overview
 
 ```
-pingspace/
-├── index.html          # Page 1: Landing page with interactive hero mockup & topic cloud
-├── auth.html           # Page 2: Combined login & registration with inline validation
-├── chat.html           # Page 3: Dark navy chat room, interest selector & matching
-├── css/
-│   ├── style.css       # Shared design system tokens, typography, utilities & landing styles
-│   ├── auth.css        # Authentication cards, tabs, and form validation styles
-│   └── chat.css        # Chat dashboard, sidebar drawer, radar animation & bubbles
-├── js/
-│   ├── storage.js      # Reusable LocalStorage helper & seed demo accounts
-│   ├── main.js         # Landing page interactivity (mockup chat & topic cloud)
-│   ├── auth.js         # Form validation, session persistence & guest generator
-│   └── chat.js         # Matching engine, simulated typing & conversation logic
-├── assets/
-│   └── images/
-│       └── hero.jpg    # 3D abstract digital connection hero graphic
-└── README.md           # Project documentation and viva presentation guide
+c:\Project_5th_sem\
+├── server/                    # Node.js + Express + Socket.IO + MongoDB
+│   ├── models/
+│   │   └── User.js            # Mongoose user schema with bcrypt hashing
+│   ├── middleware/
+│   │   └── auth.js            # JWT Bearer token authentication middleware
+│   ├── routes/
+│   │   └── auth.js            # /api/auth routes (register, login, me)
+│   ├── socket.js              # Real-time Socket.IO matchmaking & chat relay
+│   ├── .env.example           # Example environment variables
+│   ├── .env                   # Active environment configuration
+│   ├── server.js              # HTTP + Socket.IO server, DB connection
+│   └── package.json           # Backend dependencies and scripts
+│
+├── client/                    # React (Vite) Single Page Application
+│   ├── public/
+│   │   └── assets/images/     # Static assets (hero.jpg)
+│   ├── src/
+│   │   ├── assets/images/     # Hero image & graphic assets
+│   │   ├── css/               # Preserved styling (style.css, auth.css, chat.css)
+│   │   ├── context/
+│   │   │   └── AuthContext.jsx # JWT session management & auto /me fetch
+│   │   ├── services/
+│   │   │   └── socket.js      # Socket.IO client connection service
+│   │   ├── hooks/
+│   │   │   └── useLocalChats.js # Namespaced localStorage chat persistence
+│   │   ├── components/
+│   │   │   ├── ProtectedRoute.jsx # Route guard redirecting to /auth
+│   │   │   └── chat/
+│   │   │       ├── Sidebar.jsx       # Interests selection & controls
+│   │   │       ├── MessageList.jsx   # 3 view states (welcome, radar, chat)
+│   │   │       ├── MessageInput.jsx  # Live typing, starters, emoji drawer
+│   │   │       └── ReportModal.jsx   # Report & skip dialog
+│   │   ├── pages/
+│   │   │   ├── Landing.jsx    # Hero, interactive preview, topic cloud
+│   │   │   ├── Auth.jsx       # Login/Register tabs & guest session
+│   │   │   └── Chat.jsx       # Real-time Socket.IO chat + companion fallback
+│   │   ├── App.jsx            # React Router route declarations
+│   │   └── main.jsx           # React DOM root with AuthProvider & Router
+│   ├── index.html             # Google Fonts (Inter, JetBrains Mono)
+│   ├── vite.config.js         # Vite dev server & /api proxy configuration
+│   └── package.json           # Frontend dependencies & build scripts
+│
+├── .gitignore                 # Configured to ignore node_modules, dist, and .env
+└── README.md                  # Project documentation and setup guide
 ```
 
 ---
 
-## 4. Key Pages & Features
+## 2. Real-Time Socket.IO Matchmaking & Chat Architecture
 
-### Page 1: Landing Page (`index.html`)
-- **Responsive Navigation**: Sticky glassmorphic header with brand logo, smooth-scroll links, login button, and mobile hamburger drawer.
-- **Hero Section**:
-  - Headline: *"Meet Someone New. Start Something Interesting."*
-  - Supporting copy, CTA buttons (*"Start Chatting"* & *"Discover How It Works"*), and live active user counter.
-  - **Interactive Hero Chat Mockup**: An interactive dark navy preview built with pure HTML & CSS where visitors can click quick conversation chips to send messages and receive simulated replies right on the landing page!
-- **Core Feature Cards**:
-  1. *Instant Connections* (sub-3s matching)
-  2. *Interest-Based Matching* (filtered by mutual tags)
-  3. *Simple Messaging* (typing indicators, timestamps, read receipts)
-  4. *Privacy-Focused Experience* (anonymous guest mode, client-only storage)
-- **How It Works**: 3-step guide explaining passion selection, instant matching, and free-flowing chats.
-- **Interactive Topic Cloud**: Visitors can click topic chips to pre-select their favorites before entering the chat room.
-- **Campus Testimonials**: Student reviews highlighting speed and clean design.
-- **Footer**: Academic project credits, navigation links, and back-to-top button.
-
-### Page 2: Authentication & Access (`auth.html`)
-- **Seamless Tab Switching**: Switch between *Sign In* and *Create Account* without reloading the page.
-- **Login Form**:
-  - Email & password validation.
-  - Show/hide password toggle.
-  - *One-Click Test Accounts* chips (`alex@example.com` / `password123` and `sarah@example.com` / `pingspace2026`) for quick grading.
-  - *Continue as Guest* button (generates a fun random nickname e.g., `Guest_CosmicFalcon24` with avatar initials).
-- **Registration Form**:
-  - Display name, username (alphanumeric + underscore check), and valid email regex check.
-  - Live password strength meter (evaluates length, uppercase, numbers, and symbols).
-  - Password confirmation match check.
-  - Terms of use checkbox validation.
-- **Inline Feedback**: Clean field error messages and global alert banners without annoying browser `alert()` popups.
-- **Duplicate Prevention**: Rejects duplicate emails and usernames against registered accounts.
-
-### Page 3: Chat Room & Matching Dashboard (`chat.html`)
-- **Dark Navy Dashboard**: Immersive dark navy theme (`#111827`, `#0F172A`, `#1E293B`) designed for focused messaging.
-- **Interests Sidebar**:
-  - Multi-select chips for 12 categories: *Gaming, Music, Anime, Movies, Technology, Sports, Books, Coding, Travel, Art, Fitness, Photography*.
-  - *Select All* and *Clear* convenience buttons.
-  - Selected interests are persisted in `localStorage`.
-- **Four Distinct UI States**:
-  1. **Idle / Welcome State**: Explains matching flow and provides a large *"Start Matching Now"* CTA.
-  2. **Searching State**: Animated radar sonar rings with scanning wave animations and dynamic search status updates.
-  3. **Connected State**: Active room displaying partner avatar, nickname, shared interest badges, match duration timer (`00:45`), message history, typing indicator, quick prompt pills, and emoji drawer.
-  4. **Disconnected State**: In-room banner with options to find a new match or return to lobby.
-- **Smart Matching Engine**:
-  - Evaluates candidate profiles and prioritizes matches with the highest number of shared interests.
-  - Guarantees a different partner when clicking *"Next Match"*.
-- **Realistic Simulated Messaging**:
-  - Contextual keyword recognition (responds to "game", "music", "code", "movies", "where", "hi").
-  - Realistic typing delay (1.2s – 2.2s) with animated 3-dot indicator.
-  - Automatic scroll to latest message.
-  - Web Audio API synthesizer for message chimes (zero external MP3 files needed).
-- **Controls & Safety**:
-  - *"Next Match"* instantly cancels pending timers and launches a new search.
-  - *"Disconnect"* ends the current conversation.
-  - *"Report User"* opens a confirmation modal and skips the profile.
-  - User profile dropdown with sound toggle, clear chat, and *Sign Out* (`handleLogout()`).
+### How Real-Time Pairing Works:
+1. **Matchmaking Queue**:
+   When a user clicks **"Find Someone"** or **"Next Match"**, the client emits `find_match` with their selected interest topics and user profile.
+2. **Mutual Interest Optimization**:
+   The backend scans the waiting queue for an active peer, prioritizing users with the highest number of overlapping interest tags.
+3. **Private Ephemeral Rooms**:
+   Once matched, the server joins both sockets into a dedicated room (`room_<timestamp>_<hash>`) and emits `match_found` to both parties.
+4. **Live Messaging & Typing Events**:
+   - `send_message` transmits live bubbles directly to the partner's room with timestamps.
+   - `typing_start` and `typing_stop` trigger instant live typing indicators across the wire.
+   - `partner_disconnected` automatically alerts the remaining user when a partner exits or closes their tab.
+5. **Smart Companion Fallback**:
+   If no other live user is online in the queue after 6.5 seconds, PingSpace seamlessly connects with an instant companion persona (e.g. Sarah, Kai, Maya) so solo testers and evaluators are never stranded waiting!
 
 ---
 
-## 5. JavaScript Implementation Guide (For Viva / Evaluation)
+## 3. Technology Stack
 
-The codebase explicitly demonstrates the key curriculum requirements:
+### Backend (`server/`)
+- **Runtime**: Node.js
+- **Framework**: Express.js
+- **Real-Time Engine**: `socket.io`
+- **Database**: MongoDB with Mongoose ODM
+- **Authentication**: JSON Web Tokens (`jsonwebtoken`) & password hashing with `bcryptjs`
+- **Security & Config**: `cors`, `dotenv`
 
-| Required Concept | Implementation Location | Description |
-|---|---|---|
-| `document.querySelector` & `getElementById` | `js/main.js`, `js/auth.js`, `js/chat.js` | Direct and performant DOM element selection |
-| `addEventListener` | All JS files | Handles `click`, `submit`, `input`, `keydown`, and `change` events |
-| Safe DOM Manipulation | `chat.js` (`renderMessage`) | Creates elements with `createElement()` and assigns `textContent` to prevent XSS |
-| Array Methods (`filter`, `find`, `map`, `forEach`) | `storage.js`, `chat.js` (`selectMatch`) | Searches demo users, sorts candidates by shared topics, and renders badges |
-| `localStorage` Persistence | `storage.js` | Safe getters/setters with `try/catch`, `JSON.stringify()`, and `JSON.parse()` |
-| `setTimeout` & `clearTimeout` | `chat.js` (`findSomeone`, `simulateReply`) | Controls matching delay, typing delay, and cancels pending replies on disconnect |
-| Event Delegation | `main.js`, `chat.js` | Listens to parent containers (`#sidebar-interests-container`, `#topics`) for chip clicks |
+### Frontend (`client/`)
+- **Library/Bundler**: React 18 with Vite
+- **WebSockets Client**: `socket.io-client`
+- **Routing**: `react-router-dom` v6
+- **HTTP Client**: `axios` with automatic JWT Bearer interceptor
+- **Icons**: `lucide-react`
+- **Styling**: Pure CSS3 with CSS Custom Properties (Design System tokens)
+- **Audio Feedback**: Web Audio API oscillator synthesis (zero external audio files)
 
-### Required Functions Mapping:
-
-- `handleLogin()`: [auth.js](file:///c:/Project_5th_sem/js/auth.js#L262) - Validates login credentials against stored demo accounts and creates session.
-- `handleRegistration()`: [auth.js](file:///c:/Project_5th_sem/js/auth.js#L309) - Validates form inputs, checks uniqueness, and saves new account.
-- `validateForm()`: [auth.js](file:///c:/Project_5th_sem/js/auth.js#L198) - Validates email format, required fields, and password matching.
-- `renderInterests()`: [chat.js](file:///c:/Project_5th_sem/js/chat.js#L248) - Dynamically renders interest chips with active/selected classes.
-- `findSomeone()`: [chat.js](file:///c:/Project_5th_sem/js/chat.js#L293) - Initiates searching state and radar matching animation.
-- `selectMatch()`: [chat.js](file:///c:/Project_5th_sem/js/chat.js#L339) - Selects a candidate profile based on shared interests.
-- `startChat()`: [chat.js](file:///c:/Project_5th_sem/js/chat.js#L380) - Connects user to match, starts timer, and schedules first message.
-- `sendMessage()`: [chat.js](file:///c:/Project_5th_sem/js/chat.js#L476) - Sanitizes user text, appends outgoing bubble, and triggers reply.
-- `renderMessage()`: [chat.js](file:///c:/Project_5th_sem/js/chat.js#L508) - Creates message bubble elements and appends to chat.
-- `simulateReply()`: [chat.js](file:///c:/Project_5th_sem/js/chat.js#L579) - Displays typing indicator and appends partner's contextual response.
-- `nextMatch()`: [chat.js](file:///c:/Project_5th_sem/js/chat.js#L663) - Cancels pending timers and matches with another user.
-- `disconnectChat()`: [chat.js](file:///c:/Project_5th_sem/js/chat.js#L676) - Terminates active room and shows disconnected banner.
-- `handleLogout()`: [chat.js](file:///c:/Project_5th_sem/js/chat.js#L693) - Clears current session from `localStorage` and redirects to login.
+### Chat Storage & Persistence
+- **Client-Side Isolated LocalStorage**: Chats are **NOT** stored in MongoDB to ensure privacy.
+- **Account Isolation**: Handled via `src/hooks/useLocalChats.js`, which dynamically namespaces keys with the logged-in user's ID:
+  - `pingspace_chats_${user.id}`
+  - `pingspace_interests_${user.id}`
 
 ---
 
-## 6. Setup & How to Run
+## 4. API Endpoints Reference
 
-Because this project uses vanilla web technologies, no build tools, npm packages, or compilers are needed.
+All authentication & profile endpoints are mounted under `/api/auth`:
 
-### Option A: VS Code Live Server (Recommended)
-1. Open the project folder in **Visual Studio Code**.
-2. Right-click on `index.html` and select **"Open with Live Server"**.
-3. The application will open automatically at `http://127.0.0.1:5500/index.html`.
-
-### Option B: Python Simple HTTP Server
-Open your terminal in the project directory and run:
-```bash
-python -m http.server 5500
-```
-Then visit `http://localhost:5500` in any web browser.
-
-### Option C: Direct File Access
-Double-click `index.html` directly in your file manager to open it in Chrome, Edge, Firefox, or Safari.
-
----
-
-## 7. Pre-Configured Demo Accounts
-
-For fast viva testing and evaluation, the following accounts are pre-seeded in `storage.js`:
-
-| Display Name | Email Address | Password | Topics |
+| Method | Endpoint | Access | Description |
 |---|---|---|---|
-| **Alex Rivers** | `alex@example.com` | `password123` | Gaming, Technology, Music, Anime |
-| **Sarah Miller** | `sarah@example.com` | `pingspace2026` | Movies, Books, Music, Art |
-
-*You can also click the quick-fill chips on `auth.html` or click **"Continue as Guest"** for instant 1-click access!*
+| `POST` | `/api/auth/register` | Public | Registers a new user account with hashed password (`bcryptjs`), returns JWT + user profile. |
+| `POST` | `/api/auth/login` | Public | Verifies credentials, returns JWT + user profile. |
+| `GET` | `/api/auth/me` | Protected | Reads `Authorization: Bearer <token>`, returns current authenticated user profile. |
+| `PUT` | `/api/auth/profile` | Protected | Updates user's `displayName` and `avatarColor` in MongoDB (completes full CRUD). |
+| `GET` | `/` | Public | Health check endpoint returning API, Socket.IO, and MongoDB status. |
 
 ---
 
-## 8. Frontend Simulation Notice
+## 5. Getting Started & Setup
 
-This web application operates 100% on the client side. There is no active server or remote database:
-- Matching is simulated using a database of realistic profiles and JavaScript timers.
-- Incoming replies are generated client-side with typing simulation and keyword matching.
-- User accounts and sessions are saved locally using the browser's `localStorage` API.
-- All network states, timer durations, and sound effects are self-contained.
+### Prerequisites
+- **Node.js** (v18.0.0 or later recommended)
+- **MongoDB** (Local instance running at `mongodb://127.0.0.1:27017` or a MongoDB Atlas URI)
+
+---
+
+### Step 1: Backend Setup (`server/`)
+
+1. Open a terminal in the `server` directory:
+   ```bash
+   cd server
+   ```
+
+2. Install backend dependencies:
+   ```bash
+   npm install
+   ```
+
+3. Configure environment variables (`.env`):
+   ```env
+   PORT=5000
+   MONGO_URI=mongodb://127.0.0.1:27017/pingspace
+   JWT_SECRET=your_jwt_secret
+   ```
+
+4. Start the backend server:
+   ```bash
+   npm run dev
+   # or
+   npm start
+   ```
+   The backend API & Socket.IO server will run on **`http://localhost:5000`**.
+
+---
+
+### Step 2: Frontend Setup (`client/`)
+
+1. Open a new terminal in the `client` directory:
+   ```bash
+   cd client
+   ```
+
+2. Install frontend dependencies:
+   ```bash
+   npm install
+   ```
+
+3. Start the Vite development server:
+   ```bash
+   npm run dev
+   ```
+   The client will run on **`http://localhost:5173`**.
+
+---
+
+## 5. Testing Real-Time Live Matchmaking (2-Window Test)
+
+To experience real-time two-way chatting:
+1. Open **`http://localhost:5173/chat`** in a regular Chrome window (Log in as **Alex** or click **Continue as Guest**).
+2. Open **`http://localhost:5173/chat`** in an **Incognito** or second browser window (Log in as **Sarah** or click **Continue as Guest**).
+3. In both windows, click **"Find Someone"**.
+4. Both windows will instantly match with each other as **Live Peers 🟢** in real time!
+5. Typing in Window 1 will display real-time live typing dots in Window 2, and messages send instantaneously.
