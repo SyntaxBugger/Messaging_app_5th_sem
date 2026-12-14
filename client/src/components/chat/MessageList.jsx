@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Sparkles,
   Sliders,
@@ -8,8 +8,11 @@ import {
   X,
   SkipForward,
   AlertTriangle,
-  ShieldCheck
+  ShieldCheck,
+  SmilePlus
 } from 'lucide-react';
+
+const REACTION_EMOJIS = ['👍', '❤️', '😂', '🔥', '😮'];
 
 export const MessageList = ({
   connectionState,
@@ -18,13 +21,16 @@ export const MessageList = ({
   isPartnerTyping,
   searchStatusText,
   showDisconnectedBanner,
+  liveUsersCount,
   onFindSomeone,
   onCancelSearch,
   onInstantCompanion,
   onNextMatch,
-  onLeaveChat
+  onLeaveChat,
+  onToggleReaction
 }) => {
   const scrollRef = useRef(null);
+  const [openPickerMsgId, setOpenPickerMsgId] = useState(null);
 
   // Auto-scroll to bottom on new messages or typing state change
   useEffect(() => {
@@ -48,6 +54,11 @@ export const MessageList = ({
             <h1 className="welcome-title">Ready to meet someone new?</h1>
             <p className="welcome-desc">
               Select what you love in the sidebar and click <strong>Find Someone</strong>. PingSpace will pair you with another user who shares your passions.
+              {typeof liveUsersCount === 'number' && liveUsersCount > 0 && (
+                <span style={{ display: 'block', marginTop: '0.5rem', color: '#4ADE80', fontSize: '0.825rem', fontWeight: 600 }}>
+                  ● {liveUsersCount} {liveUsersCount === 1 ? 'person' : 'people'} currently online
+                </span>
+              )}
             </p>
 
             <div className="welcome-steps-summary">
@@ -215,6 +226,10 @@ export const MessageList = ({
             {/* Render Messages */}
             {messages.map((msg, index) => {
               const isOutgoing = msg.sender === 'user';
+              const reactionEntries = Object.entries(msg.reactions || {}).filter(
+                ([, state]) => state && (state.user || state.partner)
+              );
+
               return (
                 <div
                   key={msg.id || index}
@@ -234,7 +249,66 @@ export const MessageList = ({
                       {isOutgoing ? 'You' : currentMatch.displayName}
                     </span>
 
-                    <div className="message-bubble">{msg.text}</div>
+                    <div className="message-bubble-wrap">
+                      <div className="message-bubble">{msg.text}</div>
+
+                      {connectionState === 'connected' && onToggleReaction && (
+                        <>
+                          <button
+                            type="button"
+                            className="reaction-trigger-btn"
+                            aria-label="Add emoji reaction"
+                            title="React to message"
+                            onClick={() =>
+                              setOpenPickerMsgId((prev) => (prev === msg.id ? null : msg.id))
+                            }
+                          >
+                            <SmilePlus size={14} />
+                          </button>
+
+                          <div
+                            className={`reaction-picker-hover ${openPickerMsgId === msg.id ? 'open' : ''}`}
+                            role="toolbar"
+                            aria-label="Message reactions"
+                          >
+                            {REACTION_EMOJIS.map((emoji) => (
+                              <button
+                                key={emoji}
+                                type="button"
+                                className="reaction-btn-mini"
+                                onClick={() => {
+                                  onToggleReaction(msg.id, emoji);
+                                  setOpenPickerMsgId(null);
+                                }}
+                                title={`React with ${emoji}`}
+                              >
+                                {emoji}
+                              </button>
+                            ))}
+                          </div>
+                        </>
+                      )}
+                    </div>
+
+                    {reactionEntries.length > 0 && (
+                      <div className="message-reactions-row">
+                        {reactionEntries.map(([emoji, state]) => {
+                          const count = (state.user ? 1 : 0) + (state.partner ? 1 : 0);
+                          return (
+                            <button
+                              key={emoji}
+                              type="button"
+                              className={`reaction-pill ${state.user ? 'active' : ''}`}
+                              disabled={connectionState !== 'connected'}
+                              onClick={() => onToggleReaction && onToggleReaction(msg.id, emoji)}
+                            >
+                              <span>{emoji}</span>
+                              {count > 1 && <span>{count}</span>}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
 
                     <div className="message-footer-meta">
                       <span>{msg.timestamp}</span>

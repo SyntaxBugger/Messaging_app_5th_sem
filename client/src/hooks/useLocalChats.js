@@ -88,6 +88,35 @@ export const useLocalChats = (userId) => {
   }, [CHATS_KEY]);
 
   /**
+   * Toggle an emoji reaction on a specific message for an actor ('user' | 'partner')
+   */
+  const toggleReaction = useCallback((messageId, emoji, actor = 'user') => {
+    setMessagesState((prev) => {
+      const next = prev.map((msg) => {
+        if (msg.id !== messageId) return msg;
+        const currentReactions = { ...(msg.reactions || {}) };
+        const entry = { user: false, partner: false, ...(currentReactions[emoji] || {}) };
+        entry[actor] = !entry[actor];
+
+        if (!entry.user && !entry.partner) {
+          delete currentReactions[emoji];
+        } else {
+          currentReactions[emoji] = entry;
+        }
+
+        return { ...msg, reactions: currentReactions };
+      });
+
+      try {
+        localStorage.setItem(CHATS_KEY, JSON.stringify(next));
+      } catch (err) {
+        console.error(`[useLocalChats] Error saving reaction to ${CHATS_KEY}:`, err);
+      }
+      return next;
+    });
+  }, [CHATS_KEY]);
+
+  /**
    * Update selected interests and save to namespaced key
    */
   const saveInterests = useCallback((interests) => {
@@ -104,6 +133,7 @@ export const useLocalChats = (userId) => {
     addMessage,
     setMessages,
     clearMessages,
+    toggleReaction,
     selectedInterests,
     saveInterests
   };

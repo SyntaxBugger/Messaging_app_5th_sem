@@ -1,5 +1,9 @@
 const jwt = require('jsonwebtoken');
+const mongoose = require('mongoose');
 const User = require('../models/User');
+
+// Helper to check MongoDB connection status
+const isMongoConnected = () => mongoose.connection.readyState === 1;
 
 // Helper to sign JWT tokens
 const generateToken = (userId) => {
@@ -16,6 +20,13 @@ const AVATAR_COLORS = ['#7566F5', '#3B82F6', '#10B981', '#EC4899', '#F59E0B', '#
  */
 const register = async (req, res) => {
   try {
+    if (!isMongoConnected()) {
+      return res.status(503).json({
+        success: false,
+        message: 'Database connection is currently unavailable. Please check MongoDB connection status.'
+      });
+    }
+
     const { username, email, password, displayName, interests } = req.body;
 
     // Validate required fields
@@ -100,6 +111,13 @@ const register = async (req, res) => {
  */
 const login = async (req, res) => {
   try {
+    if (!isMongoConnected()) {
+      return res.status(503).json({
+        success: false,
+        message: 'Database connection is currently unavailable. Please check MongoDB connection status.'
+      });
+    }
+
     const { email, password } = req.body;
 
     if (!email || !password) {

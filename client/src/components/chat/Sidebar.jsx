@@ -13,6 +13,8 @@ export const Sidebar = ({
   onToggleInterest,
   onSelectAllInterests,
   onClearAllInterests,
+  strictMatch,
+  onToggleStrictMatch,
   connectionState,
   currentMatch,
   chatTimer,
@@ -69,8 +71,29 @@ export const Sidebar = ({
         </div>
 
         <p className="interests-help-text">
-          Matches will prioritize users with shared tags.
+          Weighted matching prioritizes shared topics (1st tag carries extra weight).
         </p>
+
+        <label
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            marginTop: '0.65rem',
+            fontSize: '0.775rem',
+            color: '#CBD5E1',
+            cursor: 'pointer',
+            userSelect: 'none'
+          }}
+        >
+          <input
+            type="checkbox"
+            checked={Boolean(strictMatch)}
+            onChange={(e) => onToggleStrictMatch && onToggleStrictMatch(e.target.checked)}
+            style={{ accentColor: 'var(--primary)', width: '14px', height: '14px', cursor: 'pointer' }}
+          />
+          <span>Shared topics only (strict mode)</span>
+        </label>
       </div>
 
       {/* Section B: Matched Partner Details Card (Shown when connected) */}

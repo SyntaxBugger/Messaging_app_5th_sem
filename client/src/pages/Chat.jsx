@@ -157,6 +157,7 @@ export const Chat = () => {
     messages,
     addMessage,
     clearMessages,
+    toggleReaction,
     selectedInterests,
     saveInterests
   } = useLocalChats(user?.id);
@@ -170,6 +171,8 @@ export const Chat = () => {
   const [searchStatusText, setSearchStatusText] = useState('Scanning active rooms for matching topics...');
   const [showDisconnectedBanner, setShowDisconnectedBanner] = useState(false);
   const [replyIndex, setReplyIndex] = useState(0);
+  const [liveUsersCount, setLiveUsersCount] = useState(1);
+  const [strictMatch, setStrictMatch] = useState(false);
 
   // Synchronized state references to prevent stale closures
   const connectionStateRef = useRef('ready');
@@ -386,21 +389,59 @@ export const Chat = () => {
       showToast('Live partner left the chat.', 'info');
     };
 
+    // Live online users counter
+    const onLiveUsersCount = (count) => {
+      if (typeof count === 'number' && count >= 0) {
+        setLiveUsersCount(count);
+      }
+    };
+
+    // Real-time emoji reaction from partner
+    const onReceiveReaction = (data) => {
+      if (data?.messageId && data?.emoji) {
+        toggleReaction(data.messageId, data.emoji, 'partner');
+      }
+    };
+
+    // Redis rate-limiting warning from server
+    const onRateLimited = (data) => {
+      if (data?.type === 'match') {
+        clearAllTimers();
+        updateConnectionState(currentMatchRef.current ? 'connected' : 'ready');
+      }
+      showToast(data?.message || 'Rate limit reached. Please slow down.', 'error');
+    };
+
+    // Temporary moderation block from server
+    const onMatchBlocked = (data) => {
+      clearAllTimers();
+      updateConnectionState('ready');
+      showToast(data?.message || 'Matching is temporarily paused.', 'error');
+    };
+
     socket.on('match_found', onMatchFound);
     socket.on('receive_message', onReceiveMessage);
+    socket.on('receive_reaction', onReceiveReaction);
     socket.on('partner_typing_start', onTypingStart);
     socket.on('partner_typing_stop', onTypingStop);
     socket.on('partner_disconnected', onPartnerDisconnected);
+    socket.on('live_users_count', onLiveUsersCount);
+    socket.on('rate_limited', onRateLimited);
+    socket.on('match_blocked', onMatchBlocked);
 
     return () => {
       socket.off('match_found', onMatchFound);
       socket.off('receive_message', onReceiveMessage);
+      socket.off('receive_reaction', onReceiveReaction);
       socket.off('partner_typing_start', onTypingStart);
       socket.off('partner_typing_stop', onTypingStop);
       socket.off('partner_disconnected', onPartnerDisconnected);
+      socket.off('live_users_count', onLiveUsersCount);
+      socket.off('rate_limited', onRateLimited);
+      socket.off('match_blocked', onMatchBlocked);
       clearAllTimers();
     };
-  }, [clearMessages, addMessage]);
+  }, [clearMessages, addMessage, toggleReaction]);
 
   // Close user dropdown when clicking outside
   useEffect(() => {
@@ -494,7 +535,8 @@ export const Chat = () => {
         interests: selectedInterests,
         avatarInitials: user?.avatarInitials || 'P',
         avatarColor: user?.avatarColor || '#7566F5'
-      }
+      },
+      strictMatch
     });
 
     const stepTimer = setTimeout(() => {
@@ -513,7 +555,7 @@ export const Chat = () => {
         startSimulatedSession(fallbackPartner);
       }
     }, 2500);
-  }, [selectedInterests, user, startSimulatedSession]);
+  }, [selectedInterests, strictMatch, user, startSimulatedSession]);
 
   // Instant companion match button (skips search wait immediately)
   const handleInstantCompanion = () => {
@@ -584,8 +626,9 @@ export const Chat = () => {
     }
 
     const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const msgId = Date.now();
     const userMsg = {
-      id: Date.now(),
+      id: msgId,
       sender: 'user',
       text,
       timestamp: time
@@ -597,14 +640,29 @@ export const Chat = () => {
     if (isLiveMatchRef.current && roomIdRef.current && socket.connected) {
       // Live peer transmission via Socket.io!
       socket.emit('send_message', {
+        id: msgId,
         roomId: roomIdRef.current,
         text,
         timestamp: time
       });
       socket.emit('typing_stop', { roomId: roomIdRef.current });
     } else {
-      // Simulated companion reply
-      simulatePartnerReply(text);
+      // Simulated companion reply + contextual emoji reaction
+      simulatePartnerReply(text, msgId);
+    }
+  };
+
+  // Toggle emoji reaction on a message
+  const handleToggleReaction = (messageId, emoji) => {
+    if (connectionStateRef.current !== 'connected') return;
+    toggleReaction(messageId, emoji, 'user');
+
+    if (isLiveMatchRef.current && roomIdRef.current && socket.connected) {
+      socket.emit('send_reaction', {
+        roomId: roomIdRef.current,
+        messageId,
+        emoji
+      });
     }
   };
 
@@ -621,14 +679,31 @@ export const Chat = () => {
     }
   };
 
-  // Simulate partner reply for companion
-  const simulatePartnerReply = (userMessage) => {
+  // Simulate partner reply (and occasional contextual emoji reaction) for companion
+  const simulatePartnerReply = (userMessage, userMsgId) => {
     const partner = currentMatchRef.current;
     if (!partner) return;
     if (pendingReplyTimerRef.current) clearTimeout(pendingReplyTimerRef.current);
 
     pendingReplyTimerRef.current = setTimeout(() => {
       if (connectionStateRef.current !== 'connected') return;
+
+      // Context-aware emoji reaction on the user's message
+      if (userMsgId) {
+        const lowerMsg = userMessage.toLowerCase();
+        let reactEmoji = '👍';
+        if (lowerMsg.includes('haha') || lowerMsg.includes('lol') || lowerMsg.includes('funny')) {
+          reactEmoji = '😂';
+        } else if (lowerMsg.includes('love') || lowerMsg.includes('awesome') || lowerMsg.includes('thanks')) {
+          reactEmoji = '❤️';
+        } else if (lowerMsg.includes('game') || lowerMsg.includes('music') || lowerMsg.includes('fire') || lowerMsg.includes('cool')) {
+          reactEmoji = '🔥';
+        } else if (lowerMsg.includes('whoa') || lowerMsg.includes('wow') || lowerMsg.includes('really')) {
+          reactEmoji = '😮';
+        }
+        toggleReaction(userMsgId, reactEmoji, 'partner');
+      }
+
       setIsPartnerTyping(true);
 
       const typingDuration = Math.min(2200, Math.max(1200, userMessage.length * 40));
@@ -705,6 +780,9 @@ export const Chat = () => {
   // Report modal confirm
   const handleReportConfirm = () => {
     setReportModalOpen(false);
+    if (isLiveMatchRef.current && roomIdRef.current && socket.connected) {
+      socket.emit('report_user', { roomId: roomIdRef.current });
+    }
     showToast('Profile reported and skipped. Matching new partner...', 'success');
     handleNextMatch();
   };
@@ -745,19 +823,25 @@ export const Chat = () => {
           </Link>
         </div>
 
-        {/* Center Connection Status Pill */}
-        <div
-          className={`connection-status-pill status-${connectionState}`}
-          aria-live="polite"
-        >
-          <span className="status-dot-indicator"></span>
-          <span>
-            {connectionState === 'ready' && 'Ready to Match'}
-            {connectionState === 'searching' && 'Searching for live peer...'}
-            {connectionState === 'connected' &&
-              `Connected with ${currentMatch ? currentMatch.displayName : 'Partner'}${isLiveMatch ? ' (Live Peer 🟢)' : ''}`}
-            {connectionState === 'disconnected' && 'Disconnected'}
-          </span>
+        {/* Center Connection Status & Live Online Counter */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+          <div
+            className={`connection-status-pill status-${connectionState}`}
+            aria-live="polite"
+          >
+            <span className="status-dot-indicator"></span>
+            <span>
+              {connectionState === 'ready' && 'Ready to Match'}
+              {connectionState === 'searching' && 'Searching for live peer...'}
+              {connectionState === 'connected' &&
+                `Connected with ${currentMatch ? currentMatch.displayName : 'Partner'}${isLiveMatch ? ' (Live Peer 🟢)' : ''}`}
+              {connectionState === 'disconnected' && 'Disconnected'}
+            </span>
+          </div>
+          <div className="online-users-badge" title="Active users connected to PingSpace">
+            <span className="online-dot-pulse"></span>
+            <span>{liveUsersCount} Online</span>
+          </div>
         </div>
 
         {/* Right User Profile Widget & Dropdown Menu */}
@@ -848,6 +932,8 @@ export const Chat = () => {
           onToggleInterest={handleToggleInterest}
           onSelectAllInterests={handleSelectAllInterests}
           onClearAllInterests={handleClearAllInterests}
+          strictMatch={strictMatch}
+          onToggleStrictMatch={setStrictMatch}
           connectionState={connectionState}
           currentMatch={currentMatch}
           chatTimer={chatTimerDisplay}
@@ -866,11 +952,13 @@ export const Chat = () => {
             isPartnerTyping={isPartnerTyping}
             searchStatusText={searchStatusText}
             showDisconnectedBanner={showDisconnectedBanner}
+            liveUsersCount={liveUsersCount}
             onFindSomeone={handleFindSomeone}
             onCancelSearch={handleCancelSearch}
             onInstantCompanion={handleInstantCompanion}
             onNextMatch={handleNextMatch}
             onLeaveChat={handleLeaveChat}
+            onToggleReaction={handleToggleReaction}
           />
 
           {/* Footer Input Bar (Shown when connected) */}

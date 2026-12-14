@@ -1,6 +1,7 @@
 const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
+const { createAdapter } = require('@socket.io/redis-adapter');
 const cors = require('cors');
 const mongoose = require('mongoose');
 const dotenv = require('dotenv');
@@ -10,6 +11,7 @@ dotenv.config();
 const authRoutes = require('./routes/auth');
 const User = require('./models/User');
 const setupSocketIO = require('./socket');
+const { initRedis, isRedisConnected } = require('./config/redis');
 
 const app = express();
 const httpServer = http.createServer(app);
@@ -38,8 +40,9 @@ app.get('/', (req, res) => {
   res.json({
     status: 'ok',
     service: 'PingSpace API',
-    version: '1.1.0',
+    version: '1.2.0',
     mongodb: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
+    redis: isRedisConnected() ? 'connected' : 'fallback',
     socketio: 'enabled'
   });
 });
@@ -84,19 +87,32 @@ const seedDemoAccounts = async () => {
 
 // Connect to MongoDB
 mongoose
-  .connect(MONGO_URI)
+  .connect(MONGO_URI, {
+    serverSelectionTimeoutMS: 5000, // Timeout after 5s instead of hanging 10s+
+  })
   .then(async () => {
     console.log(`[MongoDB] Connected successfully to ${MONGO_URI}`);
     await seedDemoAccounts();
   })
   .catch((err) => {
-    console.warn(`[MongoDB] Connection warning: ${err.message}`);
-    console.warn(`[MongoDB] Ensure MongoDB is running locally or MONGO_URI is set in .env`);
+    console.error(`[MongoDB] Connection error: ${err.message}`);
+    console.warn(`[MongoDB] TIP: If using Atlas, whitelist your IP (Network Access -> 0.0.0.0/0).`);
+    console.warn(`[MongoDB] TIP: If running locally, ensure mongod service is active on port 27017.`);
   });
 
-// Start HTTP + Socket.IO Server
-httpServer.listen(PORT, () => {
-  console.log(`[PingSpace Server] Running on http://localhost:${PORT} (HTTP + Socket.IO)`);
-});
+// Initialize Redis (and Socket.IO Redis Adapter if connected), then start HTTP server
+const startServer = async () => {
+  const { connected, pubClient, subClient } = await initRedis();
+  if (connected && pubClient && subClient) {
+    io.adapter(createAdapter(pubClient, subClient));
+    console.log('[Socket.IO] Redis Adapter attached for horizontal scaling.');
+  }
+
+  httpServer.listen(PORT, () => {
+    console.log(`[PingSpace Server] Running on http://localhost:${PORT} (HTTP + Socket.IO)`);
+  });
+};
+
+startServer();
 
 module.exports = { app, httpServer, io };

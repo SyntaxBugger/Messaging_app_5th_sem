@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const authMiddleware = require('../middleware/auth');
+const { authLimiter, profileLimiter } = require('../middleware/rateLimiter');
 const {
   register,
   login,
@@ -14,15 +15,15 @@ const {
  */
 
 // POST /api/auth/register - Register new user account
-router.post('/register', register);
+router.post('/register', authLimiter, register);
 
 // POST /api/auth/login - Authenticate credentials & generate JWT
-router.post('/login', login);
+router.post('/login', authLimiter, login);
 
 // GET /api/auth/me - Retrieve current authenticated user profile
 router.get('/me', authMiddleware, getMe);
 
 // PUT /api/auth/profile - Update user profile (displayName, avatarColor, interests)
-router.put('/profile', authMiddleware, updateProfile);
+router.put('/profile', authMiddleware, profileLimiter, updateProfile);
 
 module.exports = router;
