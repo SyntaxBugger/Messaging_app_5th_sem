@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   MessageSquare,
@@ -29,7 +29,7 @@ const INITIAL_CHIPS = [
 export const Landing = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const { saveInterests } = useLocalChats(user?.id);
+  const { selectedInterests: savedInterests, saveInterests } = useLocalChats(user?.id, user?.interests);
 
   // Mobile menu state
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -37,11 +37,14 @@ export const Landing = () => {
   // Active users count ticker
   const [activeUsers, setActiveUsers] = useState(1482);
 
-  // Selected topics in interactive topic cloud
-  const [selectedTopics, setSelectedTopics] = useState(['Gaming', 'Technology', 'Music']);
+  // Selected topics in interactive topic cloud (hydrated from saved/pending interests)
+  const [selectedTopics, setSelectedTopics] = useState(
+    () => (Array.isArray(savedInterests) && savedInterests.length > 0 ? savedInterests : ['Gaming', 'Technology', 'Music'])
+  );
 
   // Toast notification state
   const [toast, setToast] = useState(null);
+  const toastTimerRef = useRef(null);
 
   // Hero Chat Mockup State
   const [mockupMessages, setMockupMessages] = useState([
@@ -67,10 +70,18 @@ export const Landing = () => {
   const [mockupInput, setMockupInput] = useState('');
   const [isSarahTyping, setIsSarahTyping] = useState(false);
 
+  // Sync topic cloud if savedInterests loads asynchronously (e.g. after /auth/me)
+  useEffect(() => {
+    if (Array.isArray(savedInterests) && savedInterests.length > 0) {
+      setSelectedTopics(savedInterests);
+    }
+  }, [savedInterests]);
+
   // Helper to show toast
   const showToast = (message, type = 'info') => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setToast({ message, type });
-    setTimeout(() => {
+    toastTimerRef.current = setTimeout(() => {
       setToast(null);
     }, 3500);
   };
@@ -137,15 +148,18 @@ export const Landing = () => {
   // Handle topic cloud chip click
   const toggleTopic = (topic) => {
     setSelectedTopics((prev) => {
+      let next;
       if (prev.includes(topic)) {
         if (prev.length <= 1) {
           showToast('Keep at least 1 topic selected!', 'info');
           return prev;
         }
-        return prev.filter((t) => t !== topic);
+        next = prev.filter((t) => t !== topic);
       } else {
-        return [...prev, topic];
+        next = [...prev, topic];
       }
+      saveInterests(next);
+      return next;
     });
   };
 

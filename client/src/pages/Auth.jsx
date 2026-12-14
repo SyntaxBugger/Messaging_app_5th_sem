@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   MessageSquare,
@@ -22,13 +22,15 @@ export const Auth = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { user, login, register, loginAsGuest } = useAuth();
+  const isRedirectingRef = useRef(false);
+  const guestHandledRef = useRef(false);
 
   // Mode: 'login' | 'register'
   const [mode, setMode] = useState('login');
 
-  // If already authenticated, redirect to /chat
+  // If already authenticated (and not mid-transition toast), redirect to /chat
   useEffect(() => {
-    if (user) {
+    if (user && !isRedirectingRef.current) {
       navigate('/chat', { replace: true });
     }
   }, [user, navigate]);
@@ -39,12 +41,15 @@ export const Auth = () => {
     if (urlMode === 'register') {
       setMode('register');
     } else if (urlMode === 'guest') {
-      // Create guest session automatically if requested
-      handleGuestLogin();
+      // Guard against React StrictMode double-invocation creating duplicate guest IDs
+      if (!user && !guestHandledRef.current) {
+        guestHandledRef.current = true;
+        handleGuestLogin();
+      }
     } else {
       setMode('login');
     }
-  }, [searchParams]);
+  }, [searchParams, user]);
 
   // Global Alert State
   const [alert, setAlert] = useState(null); // { type: 'success'|'error', message: '' }
@@ -122,14 +127,15 @@ export const Auth = () => {
   // Guest login
   const handleGuestLogin = () => {
     setAlert(null);
+    isRedirectingRef.current = true;
     const guestUser = loginAsGuest();
     setAlert({
       type: 'success',
       message: `Guest session initialized as ${guestUser.displayName}! Entering chat...`
     });
     setTimeout(() => {
-      navigate('/chat?auto=true');
-    }, 700);
+      navigate('/chat?auto=true', { replace: true });
+    }, 650);
   };
 
   // Validate Login Form
@@ -159,6 +165,7 @@ export const Auth = () => {
     if (!validateLogin()) return;
 
     setLoginSubmitting(true);
+    isRedirectingRef.current = true;
     const result = await login(loginForm.email, loginForm.password);
     setLoginSubmitting(false);
 
@@ -168,9 +175,10 @@ export const Auth = () => {
         message: `Welcome back, ${result.user.displayName || result.user.username}! Redirecting to chat...`
       });
       setTimeout(() => {
-        navigate('/chat?auto=true');
+        navigate('/chat?auto=true', { replace: true });
       }, 700);
     } else {
+      isRedirectingRef.current = false;
       setAlert({
         type: 'error',
         message: result.message || 'Invalid email or password.'
@@ -230,12 +238,20 @@ export const Auth = () => {
 
     if (!validateRegister()) return;
 
+    let pendingInterests;
+    try {
+      const parsed = JSON.parse(localStorage.getItem('pingspace_pending_interests') || 'null');
+      if (Array.isArray(parsed) && parsed.length > 0) pendingInterests = parsed;
+    } catch {}
+
     setRegSubmitting(true);
+    isRedirectingRef.current = true;
     const result = await register({
       displayName: regForm.displayName.trim(),
       username: regForm.username.trim(),
       email: regForm.email.trim(),
-      password: regForm.password
+      password: regForm.password,
+      ...(pendingInterests ? { interests: pendingInterests } : {})
     });
     setRegSubmitting(false);
 
@@ -245,9 +261,10 @@ export const Auth = () => {
         message: 'Account created successfully! Preparing your chat space...'
       });
       setTimeout(() => {
-        navigate('/chat?auto=true');
+        navigate('/chat?auto=true', { replace: true });
       }, 700);
     } else {
+      isRedirectingRef.current = false;
       setAlert({
         type: 'error',
         message: result.message || 'Unable to register account.'

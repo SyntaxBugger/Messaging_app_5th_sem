@@ -27,7 +27,8 @@ const purgeIfExpired = (key) => {
  * Gracefully falls back to in-memory storage if Redis is unavailable.
  */
 const initRedis = async () => {
-  const redisUrl = process.env.REDIS_URL && process.env.REDIS_URL.trim();
+  const rawUrl = process.env.REDIS_URL && process.env.REDIS_URL.trim();
+  const redisUrl = rawUrl ? rawUrl.replace(/^redis-cli\s+(?:-u\s+)?/i, '').replace(/^["']|["']$/g, '').trim() : '';
 
   if (!redisUrl) {
     console.log('[Redis] REDIS_URL not set. Running with automatic in-memory fallback.');

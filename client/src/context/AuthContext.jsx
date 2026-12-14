@@ -78,6 +78,19 @@ export const AuthProvider = ({ children }) => {
 
         localStorage.setItem('pingspace_token', receivedToken);
         localStorage.removeItem('pingspace_guest_user');
+
+        // Carry over topics picked on Landing before login
+        const pendingRaw = localStorage.getItem('pingspace_pending_interests');
+        if (pendingRaw) {
+          try {
+            const parsed = JSON.parse(pendingRaw);
+            if (Array.isArray(parsed) && parsed.length > 0 && receivedUser?.id) {
+              localStorage.setItem(`pingspace_interests_${receivedUser.id}`, JSON.stringify(parsed));
+              localStorage.removeItem('pingspace_pending_interests');
+            }
+          } catch {}
+        }
+
         setToken(receivedToken);
         setUser(receivedUser);
 
@@ -103,6 +116,10 @@ export const AuthProvider = ({ children }) => {
 
         localStorage.setItem('pingspace_token', receivedToken);
         localStorage.removeItem('pingspace_guest_user');
+        if (Array.isArray(receivedUser?.interests) && receivedUser.interests.length > 0 && receivedUser?.id) {
+          localStorage.setItem(`pingspace_interests_${receivedUser.id}`, JSON.stringify(receivedUser.interests));
+        }
+        localStorage.removeItem('pingspace_pending_interests');
         setToken(receivedToken);
         setUser(receivedUser);
 
@@ -129,12 +146,25 @@ export const AuthProvider = ({ children }) => {
     const guestNickname = `Guest_${adj}${animal}${randomNum}`;
     const initials = (adj[0] + animal[0]).toUpperCase();
 
+    // Preserve any topics picked on Landing before creating the guest profile
+    let initialInterests = ['Gaming', 'Technology', 'Music'];
+    const pendingRaw = localStorage.getItem('pingspace_pending_interests') || localStorage.getItem('pingspace_interests_anonymous');
+    if (pendingRaw) {
+      try {
+        const parsed = JSON.parse(pendingRaw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          initialInterests = parsed;
+        }
+      } catch {}
+    }
+
+    const guestId = 'guest_' + Date.now();
     const guestUser = {
-      id: 'guest_' + Date.now(),
+      id: guestId,
       displayName: guestNickname,
       username: guestNickname.toLowerCase(),
       email: '',
-      interests: ['Gaming', 'Technology', 'Music'],
+      interests: initialInterests,
       avatarInitials: initials,
       avatarColor: '#7566F5',
       isGuest: true,
@@ -142,6 +172,8 @@ export const AuthProvider = ({ children }) => {
     };
 
     localStorage.removeItem('pingspace_token');
+    localStorage.removeItem('pingspace_pending_interests');
+    localStorage.setItem(`pingspace_interests_${guestId}`, JSON.stringify(initialInterests));
     localStorage.setItem('pingspace_guest_user', JSON.stringify(guestUser));
     setToken(null);
     setUser(guestUser);

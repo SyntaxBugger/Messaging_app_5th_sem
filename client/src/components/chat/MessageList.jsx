@@ -17,6 +17,7 @@ const REACTION_EMOJIS = ['👍', '❤️', '😂', '🔥', '😮'];
 export const MessageList = ({
   connectionState,
   currentMatch,
+  isLiveMatch,
   messages,
   isPartnerTyping,
   searchStatusText,
@@ -220,7 +221,11 @@ export const MessageList = ({
             {/* System Welcome Pill */}
             <div className="chat-system-pill">
               <ShieldCheck size={14} style={{ color: 'var(--success-accent)' }} />
-              <span>Connected! Respect community guidelines. Messages are simulated in real time.</span>
+              <span>
+                {isLiveMatch
+                  ? 'Connected to a live peer! Messages are ephemeral and private.'
+                  : 'Connected with a smart companion! Respect community guidelines.'}
+              </span>
             </div>
 
             {/* Render Messages */}

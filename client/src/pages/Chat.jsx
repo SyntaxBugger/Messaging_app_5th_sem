@@ -150,7 +150,7 @@ const SAMPLE_PROFILES = [
 export const Chat = () => {
   const { user, updateProfile, logout } = useAuth();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   // Custom hook for isolated localStorage chats
   const {
@@ -160,7 +160,7 @@ export const Chat = () => {
     toggleReaction,
     selectedInterests,
     saveInterests
-  } = useLocalChats(user?.id);
+  } = useLocalChats(user?.id, user?.interests);
 
   // Application State
   const [connectionState, setConnectionState] = useState('ready');
@@ -170,7 +170,6 @@ export const Chat = () => {
   const [isPartnerTyping, setIsPartnerTyping] = useState(false);
   const [searchStatusText, setSearchStatusText] = useState('Scanning active rooms for matching topics...');
   const [showDisconnectedBanner, setShowDisconnectedBanner] = useState(false);
-  const [replyIndex, setReplyIndex] = useState(0);
   const [liveUsersCount, setLiveUsersCount] = useState(1);
   const [strictMatch, setStrictMatch] = useState(false);
 
@@ -179,6 +178,8 @@ export const Chat = () => {
   const currentMatchRef = useRef(null);
   const isLiveMatchRef = useRef(false);
   const roomIdRef = useRef(null);
+  const replyIndexRef = useRef(0);
+  const hasAutoStartedRef = useRef(false);
 
   const updateConnectionState = (newState) => {
     connectionStateRef.current = newState;
@@ -201,13 +202,18 @@ export const Chat = () => {
   // Timers references
   const pendingReplyTimerRef = useRef(null);
   const searchTimerRef = useRef(null);
+  const stepTimerRef = useRef(null);
   const fallbackSearchTimerRef = useRef(null);
+  const toastTimerRef = useRef(null);
   const dropdownRef = useRef(null);
 
   // Toast feedback helper
   const showToast = (message, type = 'info') => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
     setToast({ message, type });
-    setTimeout(() => {
+    toastTimerRef.current = setTimeout(() => {
       setToast(null);
     }, 3500);
   };
@@ -220,6 +226,10 @@ export const Chat = () => {
     if (searchTimerRef.current) {
       clearTimeout(searchTimerRef.current);
       searchTimerRef.current = null;
+    }
+    if (stepTimerRef.current) {
+      clearTimeout(stepTimerRef.current);
+      stepTimerRef.current = null;
     }
     if (fallbackSearchTimerRef.current) {
       clearTimeout(fallbackSearchTimerRef.current);
@@ -304,7 +314,7 @@ export const Chat = () => {
     setCurrentMatch(partner);
     setIsLiveMatch(false);
     setRoomId(null);
-    setReplyIndex(0);
+    replyIndexRef.current = 0;
     updateConnectionState('connected');
     setShowDisconnectedBanner(false);
     startTimer();
@@ -454,6 +464,14 @@ export const Chat = () => {
     return () => document.removeEventListener('click', handleClickOutside);
   }, []);
 
+  // Sync updated interests to localStorage and guest profile
+  const applyInterestUpdate = (nextInterests) => {
+    saveInterests(nextInterests);
+    if (user?.isGuest) {
+      updateProfile({ interests: nextInterests });
+    }
+  };
+
   // Toggle interest in sidebar
   const handleToggleInterest = (interestName) => {
     const index = selectedInterests.indexOf(interestName);
@@ -467,17 +485,18 @@ export const Chat = () => {
       }
       next = selectedInterests.filter((i) => i !== interestName);
     }
-    saveInterests(next);
+    applyInterestUpdate(next);
   };
 
   const handleSelectAllInterests = () => {
-    saveInterests([...AVAILABLE_INTERESTS]);
+    applyInterestUpdate([...AVAILABLE_INTERESTS]);
     showToast('All 12 topics selected!', 'info');
   };
 
   const handleClearAllInterests = () => {
-    saveInterests(['Gaming']);
-    showToast('Reset to default topic.', 'info');
+    const primary = selectedInterests[0] || 'Gaming';
+    applyInterestUpdate([primary]);
+    showToast(`Kept primary topic: ${primary}`, 'info');
   };
 
   // Fallback candidate profile generator
@@ -508,6 +527,7 @@ export const Chat = () => {
   const handleFindSomeone = useCallback(() => {
     if (connectionStateRef.current === 'searching') return;
     clearAllTimers();
+    setMobileSidebarOpen(false);
 
     updateConnectionState('searching');
     setShowDisconnectedBanner(false);
@@ -539,7 +559,7 @@ export const Chat = () => {
       strictMatch
     });
 
-    const stepTimer = setTimeout(() => {
+    stepTimerRef.current = setTimeout(() => {
       if (connectionStateRef.current === 'searching') {
         setSearchStatusText('Checking active socket peers and queue depth...');
       }
@@ -547,7 +567,10 @@ export const Chat = () => {
 
     // Fallback: If no other live user pairs within 2.5s, pair with a companion persona
     fallbackSearchTimerRef.current = setTimeout(() => {
-      clearTimeout(stepTimer);
+      if (stepTimerRef.current) {
+        clearTimeout(stepTimerRef.current);
+        stepTimerRef.current = null;
+      }
       if (connectionStateRef.current === 'searching') {
         console.log('[Chat] Pairing with companion partner...');
         socket.emit('cancel_search');
@@ -565,12 +588,16 @@ export const Chat = () => {
     startSimulatedSession(fallbackPartner);
   };
 
-  // Auto-start match if arriving from landing page button with ?auto=true
+  // Auto-start match once if arriving with ?auto=true
   useEffect(() => {
-    if (searchParams.get('auto') === 'true' && connectionStateRef.current === 'ready') {
-      handleFindSomeone();
+    if (searchParams.get('auto') === 'true' && !hasAutoStartedRef.current) {
+      hasAutoStartedRef.current = true;
+      setSearchParams({}, { replace: true });
+      if (connectionStateRef.current === 'ready') {
+        handleFindSomeone();
+      }
     }
-  }, [searchParams, handleFindSomeone]);
+  }, [searchParams, setSearchParams, handleFindSomeone]);
 
   // Cancel search
   const handleCancelSearch = () => {
@@ -591,6 +618,7 @@ export const Chat = () => {
   // Disconnect active chat
   const handleDisconnect = () => {
     clearAllTimers();
+    setMobileSidebarOpen(false);
     if (roomIdRef.current && socket.connected) {
       socket.emit('leave_chat', { roomId: roomIdRef.current });
     }
@@ -725,21 +753,19 @@ export const Chat = () => {
         }
 
         if (!replyText) {
-          setReplyIndex((prev) => {
-            const nextIndex = prev + 1;
-            if (partner.conversationHistory && nextIndex < partner.conversationHistory.length) {
-              replyText = partner.conversationHistory[nextIndex];
-            } else {
-              const genericReplies = [
-                "I totally agree with that! What other hobbies do you enjoy when you're free?",
-                "That's awesome. I'm really glad PingSpace paired us up!",
-                `Haha true! Tell me more about what you like in ${(partner.sharedInterests || [])[0] || 'your interests'}.`,
-                "Spot on! You have great conversation energy."
-              ];
-              replyText = genericReplies[Math.floor(Math.random() * genericReplies.length)];
-            }
-            return nextIndex;
-          });
+          replyIndexRef.current += 1;
+          const nextIndex = replyIndexRef.current;
+          if (partner.conversationHistory && nextIndex < partner.conversationHistory.length) {
+            replyText = partner.conversationHistory[nextIndex];
+          } else {
+            const genericReplies = [
+              "I totally agree with that! What other hobbies do you enjoy when you're free?",
+              "That's awesome. I'm really glad PingSpace paired us up!",
+              `Haha true! Tell me more about what you like in ${(partner.sharedInterests || [])[0] || 'your interests'}.`,
+              "Spot on! You have great conversation energy."
+            ];
+            replyText = genericReplies[Math.floor(Math.random() * genericReplies.length)];
+          }
         }
 
         const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -770,8 +796,15 @@ export const Chat = () => {
   // Sign out
   const handleSignOut = () => {
     clearAllTimers();
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
     if (roomIdRef.current && socket.connected) {
       socket.emit('leave_chat', { roomId: roomIdRef.current });
+    }
+    if (socket.connected) {
+      socket.disconnect();
     }
     logout();
     navigate('/auth?mode=login');
@@ -940,7 +973,10 @@ export const Chat = () => {
           onFindSomeone={handleFindSomeone}
           onNextMatch={handleNextMatch}
           onDisconnect={handleDisconnect}
-          onOpenReportModal={() => setReportModalOpen(true)}
+          onOpenReportModal={() => {
+            setMobileSidebarOpen(false);
+            setReportModalOpen(true);
+          }}
         />
 
         {/* Central Messages Conversation Area */}
@@ -948,6 +984,7 @@ export const Chat = () => {
           <MessageList
             connectionState={connectionState}
             currentMatch={currentMatch}
+            isLiveMatch={isLiveMatch}
             messages={messages}
             isPartnerTyping={isPartnerTyping}
             searchStatusText={searchStatusText}
